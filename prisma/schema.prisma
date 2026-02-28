@@ -1,0 +1,140 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// Configuración del generador y la base de datos
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- MODELOS ---
+
+model Vendedor {
+  ven_id              Int      @id @default(autoincrement())
+  ven_primer_nombre   String
+  ven_segundo_nombre  String?
+  ven_primer_apellido String
+  ven_segundo_apellido String?
+  ven_password        String
+  
+  // Relaciones
+  ventas              Venta[]
+}
+
+model Clientes {
+  cli_id              Int      @id @default(autoincrement())
+  cli_primer_nombre   String
+  cli_segundo_nombre  String?
+  cli_primer_apellido String
+  cli_segundo_apellido String?
+  cli_rfc             String?  @unique
+  cli_nombre_empresa  String?
+
+  // Relaciones
+  ventas              Venta[]
+}
+
+model Categoria {
+  cat_id    Int         @id @default(autoincrement())
+  cat_tipo  String
+  
+  // Relaciones
+  productos   Productos[]
+  proveedores Proveedor[]
+}
+
+model Productos {
+  pro_id      Int      @id @default(autoincrement())
+  pro_nombre  String
+  pro_precio  Decimal  @db.Decimal(10, 2)
+  pro_costo   Decimal  @db.Decimal(10, 2)
+  pro_stock   Int      @default(0)
+  
+  // Relación con Categoría
+  cat_id      Int
+  categoria   Categoria @relation(fields: [cat_id], references: [cat_id])
+
+  // Relaciones con ítems
+  items_compra Item_compra[]
+  items_venta  Item_venta[]
+}
+
+model Proveedor {
+  prov_id     Int      @id @default(autoincrement())
+  prov_nombre String
+  
+  // Relación con Categoría
+  cat_id      Int
+  categoria   Categoria @relation(fields: [cat_id], references: [cat_id])
+
+  // Relaciones
+  compras     Compras[]
+}
+
+model Compras {
+  com_id         Int      @id @default(autoincrement())
+  com_fecha      DateTime @default(now())
+  com_monto      Decimal  @db.Decimal(10, 2)
+  com_iva        Decimal  @db.Decimal(10, 2)
+  com_gran_total Decimal  @db.Decimal(10, 2)
+
+  // Relación con Proveedor
+  prov_id        Int
+  proveedor      Proveedor @relation(fields: [prov_id], references: [prov_id])
+
+  // Relación con Ítems
+  items          Item_compra[]
+}
+
+model Venta {
+  venta_id         Int      @id @default(autoincrement())
+  venta_fecha      DateTime @default(now())
+  venta_monto      Decimal  @db.Decimal(10, 2)
+  venta_iva        Decimal  @db.Decimal(10, 2)
+  venta_gran_total Decimal  @db.Decimal(10, 2)
+
+  // Relación con Cliente
+  cli_id           Int
+  cliente          Clientes @relation(fields: [cli_id], references: [cli_id])
+
+  // Relación con Vendedor
+  ven_id           Int
+  vendedor         Vendedor @relation(fields: [ven_id], references: [ven_id])
+
+  // Relación con Ítems
+  items            Item_venta[]
+}
+
+model Item_compra {
+  item_id_compra          Int       @id @default(autoincrement())
+  item_cantidad_compra    Int
+  item_precio_total_compra Decimal   @db.Decimal(10, 2)
+
+  // Relación con Compra
+  com_id                  Int
+  compra                  Compras   @relation(fields: [com_id], references: [com_id])
+
+  // Relación con Producto
+  pro_id                  Int
+  producto                Productos @relation(fields: [pro_id], references: [pro_id])
+}
+
+model Item_venta {
+  item_id_venta        Int       @id @default(autoincrement())
+  item_cantidad_venta  Int
+  item_precio_tot_venta Decimal   @db.Decimal(10, 2)
+
+  // Relación con Venta
+  venta_id             Int
+  venta                Venta     @relation(fields: [venta_id], references: [venta_id])
+
+  // Relación con Producto
+  pro_id               Int
+  producto             Productos @relation(fields: [pro_id], references: [pro_id])
+}
